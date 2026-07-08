@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TaskFlow - Modern Todo</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:'Poppins',sans-serif;
+}
+
+body{
+background:linear-gradient(135deg,#0f172a,#1e293b,#312e81);
+min-height:100vh;
+display:flex;
+justify-content:center;
+align-items:center;
+padding:40px;
+color:white;
+}
+
+.container{
+width:900px;
+max-width:100%;
+background:rgba(255,255,255,.08);
+backdrop-filter:blur(20px);
+border-radius:25px;
+padding:30px;
+box-shadow:0 15px 40px rgba(0,0,0,.4);
+}
+
+header{
+display:flex;
+justify-content:space-between;
+align-items:center;
+margin-bottom:30px;
+}
+
+header h1{
+font-size:35px;
+}
+
+.date{
+opacity:.8;
+}
+
+.inputBox{
+display:flex;
+gap:10px;
+margin-bottom:25px;
+}
+
+input{
+flex:1;
+padding:15px;
+border:none;
+outline:none;
+border-radius:12px;
+background:rgba(255,255,255,.1);
+color:white;
+font-size:16px;
+}
+
+button{
+border:none;
+padding:15px 22px;
+border-radius:12px;
+cursor:pointer;
+background:#6366f1;
+color:white;
+font-weight:600;
+transition:.3s;
+}
+
+button:hover{
+transform:scale(1.05);
+}
+
+.search{
+margin-bottom:20px;
+}
+
+.progressBox{
+margin-bottom:25px;
+}
+
+.progress{
+height:10px;
+background:#334155;
+border-radius:20px;
+overflow:hidden;
+}
+
+.progress div{
+height:100%;
+width:0%;
+background:#22c55e;
+transition:.4s;
+}
+
+.stats{
+display:flex;
+justify-content:space-between;
+margin-top:8px;
+font-size:14px;
+}
+
+.task{
+display:flex;
+align-items:center;
+justify-content:space-between;
+background:rgba(255,255,255,.08);
+padding:15px;
+border-radius:15px;
+margin-bottom:12px;
+transition:.3s;
+}
+
+.task:hover{
+transform:translateY(-2px);
+}
+
+.left{
+display:flex;
+align-items:center;
+gap:15px;
+}
+
+.left span{
+font-size:17px;
+}
+
+.completed{
+text-decoration:line-through;
+opacity:.5;
+}
+
+.actions button{
+padding:10px 14px;
+margin-left:8px;
+}
+
+.completeBtn{
+background:#22c55e;
+}
+
+.deleteBtn{
+background:#ef4444;
+}
+
+.empty{
+text-align:center;
+opacity:.6;
+margin-top:30px;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<header>
+
+<div>
+<h1>📋 TaskFlow</h1>
+<p class="date" id="date"></p>
+</div>
+
+</header>
+
+<div class="inputBox">
+<input id="taskInput" placeholder="Enter a new task...">
+<button onclick="addTask()">Add Task</button>
+</div>
+
+<div class="search">
+<input id="search" placeholder="Search tasks..." onkeyup="renderTasks()">
+</div>
+
+<div class="progressBox">
+
+<div class="progress">
+<div id="bar"></div>
+</div>
+
+<div class="stats">
+<span id="completed">0 Completed</span>
+<span id="remaining">0 Remaining</span>
+</div>
+
+</div>
+
+<div id="taskList"></div>
+
+</div>
+
+<script>
+
+let tasks=JSON.parse(localStorage.getItem("tasks"))||[];
+
+document.getElementById("date").innerHTML=
+new Date().toDateString();
+
+function save(){
+localStorage.setItem("tasks",JSON.stringify(tasks));
+}
+
+function addTask(){
+
+const input=document.getElementById("taskInput");
+
+if(input.value.trim()=="") return;
+
+tasks.unshift({
+text:input.value,
+done:false
+});
+
+input.value="";
+
+save();
+
+renderTasks();
+
+}
+
+function toggle(index){
+
+tasks[index].done=!tasks[index].done;
+
+save();
+
+renderTasks();
+
+}
+
+function removeTask(index){
+
+tasks.splice(index,1);
+
+save();
+
+renderTasks();
+
+}
+
+function renderTasks(){
+
+const list=document.getElementById("taskList");
+
+const search=document.getElementById("search").value.toLowerCase();
+
+list.innerHTML="";
+
+let completed=0;
+
+tasks.forEach((task,index)=>{
+
+if(!task.text.toLowerCase().includes(search))
+return;
+
+if(task.done)
+completed++;
+
+list.innerHTML+=`
+
+<div class="task">
+
+<div class="left">
+
+<input type="checkbox"
+${task.done?"checked":""}
+onclick="toggle(${index})">
+
+<span class="${task.done?'completed':''}">
+${task.text}
+</span>
+
+</div>
+
+<div class="actions">
+
+<button class="completeBtn"
+onclick="toggle(${index})">
+
+${task.done?"Undo":"Done"}
+
+</button>
+
+<button class="deleteBtn"
+onclick="removeTask(${index})">
+
+Delete
+
+</button>
+
+</div>
+
+</div>
+
+`;
+
+});
+
+if(list.innerHTML==""){
+list.innerHTML="<div class='empty'>No Tasks Found</div>";
+}
+
+const percent=tasks.length==0?0:(completed/tasks.length)*100;
+
+document.getElementById("bar").style.width=percent+"%";
+
+document.getElementById("completed").innerHTML=
+completed+" Completed";
+
+document.getElementById("remaining").innerHTML=
+(tasks.length-completed)+" Remaining";
+
+}
+
+renderTasks();
+
+</script>
+
+</body>
+</html>
